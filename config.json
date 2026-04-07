@@ -1,0 +1,86 @@
+{
+    "name": "节点入口分组",
+    "code": "entry_group",
+    "type": "feature",
+    "version": "1.0.0",
+    "description": "为用户分配不同的订阅入口域名，防止攻击者一次性获取所有节点入口",
+    "author": "XBoard Plugin",
+    "require": {
+        "xboard": ">=1.0.0"
+    },
+    "config": {
+        "enable_group_mode": {
+            "type": "boolean",
+            "default": false,
+            "label": "启用权限组模式",
+            "description": "开启后，不同权限组的用户将使用不同的入口域名池。关闭则所有用户共用全局入口池"
+        },
+        "entry_domains": {
+            "type": "text",
+            "default": "a1.example.com\nb2.example.com\nc3.example.com",
+            "label": "全局入口域名列表",
+            "description": "【权限组模式关闭时】所有用户共用这些域名。【权限组模式开启时】作为未配置权限组的默认入口"
+        },
+        "group_domains": {
+            "type": "text",
+            "default": "",
+            "label": "权限组入口配置",
+            "description": "格式：group_id:domain1,domain2,domain3\n每行一个权限组配置，例如：\n1:vip1.example.com,vip2.example.com\n2:normal1.example.com,normal2.example.com"
+        },
+        "allocation_method": {
+            "type": "string",
+            "default": "hash",
+            "label": "分配方式",
+            "description": "hash=同一用户所有节点共用一个入口(用户ID对域名数取模)。random=组内多个域名时按「用户+节点」稳定伪随机，各节点可不同、多次拉取不变。round_robin=组内多域名时按「需替换的节点」顺序在域名池上轮询。仅1个域名时三种方式效果相同"
+        },
+        "ua_mozilla_override_group_id": {
+            "type": "number",
+            "default": 0,
+            "label": "UA含Mozilla时使用权限组入口",
+            "description": "填0关闭。填权限组ID后：若订阅请求的User-Agent包含「Mozilla」字符串，则入口域名池按该组解析（不写Redis，避免浏览器与Clash等客户端互相覆盖）。需启用权限组模式并在「权限组入口配置」中配置该组域名。手动分配用户仍以手动域名为准"
+        },
+        "redis_db": {
+            "type": "number",
+            "default": 3,
+            "label": "Redis数据库序号",
+            "description": "独立的Redis DB序号，默认使用DB3，避免与主程序冲突。建议使用3-15之间的数字"
+        },
+        "cache_ttl": {
+            "type": "number",
+            "default": 0,
+            "label": "缓存过期时间(秒)",
+            "description": "用户分配信息的缓存时间，0表示永不过期(推荐)，设置过期时间会增加计算开销"
+        },
+        "enable_stats": {
+            "type": "boolean",
+            "default": true,
+            "label": "启用统计",
+            "description": "启用后会实时统计各入口的用户分布，会有轻微性能影响"
+        },
+        "enable_backup": {
+            "type": "boolean",
+            "default": false,
+            "label": "启用自动备份",
+            "description": "启用后每天自动备份手动分配记录到文件，建议生产环境开启"
+        },
+        "backup_time": {
+            "type": "string",
+            "default": "03:00",
+            "label": "备份时间",
+            "description": "每天定时备份的时间，格式：HH:MM，例如 03:00"
+        },
+        "backup_retention_days": {
+            "type": "number",
+            "default": 30,
+            "label": "备份保留天数",
+            "description": "自动删除超过指定天数的旧备份文件，0表示永久保留"
+        },
+        "enable_logging": {
+            "type": "boolean",
+            "default": true,
+            "label": "启用详细日志",
+            "description": "记录入口分组的详细操作日志，用于调试和审计"
+        }
+    }
+}
+
